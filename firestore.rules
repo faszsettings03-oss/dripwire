@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidUserSession(data) {
+      return data.keys().hasAll([
+        'ownerId', 'productKey', 'isLoggedIn', 'remainingHours',
+        'selectedServer', 'deviceLinked', 'deviceName',
+        'aimbotLobby', 'icewallInverted', 'freezeOnFire', 'freezeOnScope',
+        'espMoco', 'markerType', 'autoRevive', 'fastRevive',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'ownerId', 'productKey', 'isLoggedIn', 'remainingHours',
+        'selectedServer', 'deviceLinked', 'deviceName',
+        'aimbotLobby', 'icewallInverted', 'freezeOnFire', 'freezeOnScope',
+        'espMoco', 'markerType', 'autoRevive', 'fastRevive',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 &&
+      data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.ownerId == request.auth.uid &&
+      data.productKey is string && data.productKey.size() >= 1 && data.productKey.size() <= 64 &&
+      data.isLoggedIn is bool &&
+      data.remainingHours is number && data.remainingHours >= 0 && data.remainingHours <= 9999 &&
+      data.selectedServer is string && data.selectedServer.size() >= 1 && data.selectedServer.size() <= 64 &&
+      data.deviceLinked is bool &&
+      data.deviceName is string && data.deviceName.size() >= 1 && data.deviceName.size() <= 80 &&
+      data.aimbotLobby is bool &&
+      data.icewallInverted is bool &&
+      data.freezeOnFire is bool &&
+      data.freezeOnScope is bool &&
+      data.espMoco is bool &&
+      data.markerType is string && data.markerType.size() >= 1 && data.markerType.size() <= 32 &&
+      data.markerType in ['Shirou', 'Moco Classic', 'Moco Awakening', 'Default Red', 'Cyber Purple'] &&
+      data.autoRevive is bool &&
+      data.fastRevive is bool &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /userSessions/{sessionId} {
+      allow get: if isSignedIn() && isValidId(sessionId) && sessionId == request.auth.uid && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        sessionId == request.auth.uid &&
+        isValidUserSession(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        sessionId == request.auth.uid &&
+        isValidUserSession(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'productKey', 'isLoggedIn', 'remainingHours',
+            'selectedServer', 'deviceLinked', 'deviceName',
+            'aimbotLobby', 'icewallInverted', 'freezeOnFire', 'freezeOnScope',
+            'espMoco', 'markerType', 'autoRevive', 'fastRevive',
+            'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser() &&
+        isValidId(sessionId) &&
+        sessionId == request.auth.uid &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

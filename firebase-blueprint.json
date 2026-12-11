@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Real-time cloud-synchronized DRIP WIRE configuration and session feature state per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the authenticated user who owns this session.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productKey": {
+          "type": "string",
+          "description": "Active product key entered by the user.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "isLoggedIn": {
+          "type": "boolean",
+          "description": "Whether the product key session is currently active."
+        },
+        "remainingHours": {
+          "type": "number",
+          "description": "Remaining session hours displayed in the header badge."
+        },
+        "selectedServer": {
+          "type": "string",
+          "description": "Selected proxy server identifier.",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "deviceLinked": {
+          "type": "boolean",
+          "description": "Whether a device is currently linked via Hiddify."
+        },
+        "deviceName": {
+          "type": "string",
+          "description": "Name of the linked device or status text.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "aimbotLobby": {
+          "type": "boolean",
+          "description": "Combat feature: Aimbot (lobby) toggle state."
+        },
+        "icewallInverted": {
+          "type": "boolean",
+          "description": "Combat feature: Icewall Inverted toggle state."
+        },
+        "freezeOnFire": {
+          "type": "boolean",
+          "description": "Freeze feature: Freeze enemies while shooting."
+        },
+        "freezeOnScope": {
+          "type": "boolean",
+          "description": "Freeze feature: Freeze enemies while scoping."
+        },
+        "espMoco": {
+          "type": "boolean",
+          "description": "Vision feature: ESP Moco toggle state."
+        },
+        "markerType": {
+          "type": "string",
+          "description": "Vision feature: Selected marker type.",
+          "enum": ["Shirou", "Moco Classic", "Moco Awakening", "Default Red", "Cyber Purple"],
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "autoRevive": {
+          "type": "boolean",
+          "description": "Revive feature: Automatically revive nearby teammates."
+        },
+        "fastRevive": {
+          "type": "boolean",
+          "description": "Revive feature: Speed up manual rescue when holding button."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when session was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "productKey",
+        "isLoggedIn",
+        "remainingHours",
+        "selectedServer",
+        "deviceLinked",
+        "deviceName",
+        "aimbotLobby",
+        "icewallInverted",
+        "freezeOnFire",
+        "freezeOnScope",
+        "espMoco",
+        "markerType",
+        "autoRevive",
+        "fastRevive",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/userSessions/{sessionId}": {
+      "schema": {
+        "$ref": "#/entities/UserSession"
+      },
+      "description": "Stores real-time synchronized DRIP WIRE session and feature settings keyed by user UID or shared product key session ID."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "DRIP WIRE",
+  "description": "Cloud-synchronized proxy configuration and session feature manager with real-time Hiddify integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
