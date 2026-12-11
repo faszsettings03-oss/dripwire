@@ -2,6 +2,9 @@ node_modules/
 build/
 dist/
 coverage/
+.vercel
+.drip-key-30d.json
+public/Application/
 .DS_Store
 *.log
 .env*

@@ -2,30 +2,32 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig} from 'vite';
 import {
   buildGameModificationState,
   buildMobileConfigXml,
   DEFAULT_FEATURE_CONFIG,
-  FreeFireFeatureConfig,
+  type FreeFireFeatureConfig,
   FREEFIRE_LOCALCONFIG_PAYLOAD,
   FREEFIRE_LOCALCONFIG_RAW_JSON,
   KEY_ACTIVATED_AT_MS,
   KEY_EXPIRES_AT_MS,
   VALID_PRODUCT_KEY,
-} from './src/mobileconfig';
+} from './src/mobileconfig.ts';
 
+const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const FF_TH_DOCS_DIR = path.resolve(
-  __dirname,
+  ROOT_DIR,
   'public/Application/com.dts.freefireth/Documents'
 );
 const FF_MAX_DOCS_DIR = path.resolve(
-  __dirname,
+  ROOT_DIR,
   'public/Application/com.dts.freefiremax/Documents'
 );
 const FF_TH_LOCALCONFIG_FILE = path.join(FF_TH_DOCS_DIR, 'localconfig.json');
 const FF_MAX_LOCALCONFIG_FILE = path.join(FF_MAX_DOCS_DIR, 'localconfig.json');
-const KEY_EXPIRY_FILE = path.resolve(__dirname, '.drip-key-30d.json');
+const KEY_EXPIRY_FILE = path.resolve(ROOT_DIR, '.drip-key-30d.json');
 
 interface PersistedKeyExpiry {
   productKey: string;
@@ -133,13 +135,6 @@ function syncOfficialLocalConfigFilesOnDisk(
     // ignore fs errors in read-only environments
   }
 }
-
-// Ensure both Application/com.dts.freefireth/Documents/ and Application/com.dts.freefiremax/Documents/ start empty when Aimbot Legit is OFF
-syncOfficialLocalConfigFilesOnDisk({
-  ...DEFAULT_FEATURE_CONFIG,
-  enabled: false,
-});
-getPersistedKeyExpiry();
 
 const handleCustomRoutes = (req: any, res: any, next: any) => {
   const urlObj = new URL(req.url || '/', 'http://localhost');
@@ -368,7 +363,7 @@ const handleCustomRoutes = (req: any, res: any, next: any) => {
 
   // System Runtime Bundle Info & Active Modifications Endpoint
   if (urlObj.pathname === '/api/system/runtime') {
-    const coreFile = path.resolve(__dirname, 'public/drip-system-core.bin');
+    const coreFile = path.resolve(ROOT_DIR, 'public/drip-system-core.bin');
     let coreBundleBytes = 0;
     try {
       if (fs.existsSync(coreFile)) {
@@ -501,9 +496,19 @@ const handleCustomRoutes = (req: any, res: any, next: any) => {
 const mobileConfigPlugin = () => ({
   name: 'drip-wire-mobileconfig',
   configureServer(server: any) {
+    syncOfficialLocalConfigFilesOnDisk({
+      ...DEFAULT_FEATURE_CONFIG,
+      enabled: false,
+    });
+    getPersistedKeyExpiry();
     server.middlewares.use(handleCustomRoutes);
   },
   configurePreviewServer(server: any) {
+    syncOfficialLocalConfigFilesOnDisk({
+      ...DEFAULT_FEATURE_CONFIG,
+      enabled: false,
+    });
+    getPersistedKeyExpiry();
     server.middlewares.use(handleCustomRoutes);
   },
 });
@@ -513,7 +518,7 @@ export default defineConfig(() => {
     plugins: [mobileConfigPlugin(), react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(ROOT_DIR, '.'),
       },
     },
     server: {

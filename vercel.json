@@ -1,0 +1,68 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/(.*)\\.mobileconfig",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/x-apple-aspen-config; charset=utf-8"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "attachment"
+        }
+      ]
+    },
+    {
+      "source": "/drip-system-core.bin",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/octet-stream"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/android/localConfig.json",
+      "destination": "/api/android-localconfig"
+    },
+    {
+      "source": "/api/android/localconfig.json",
+      "destination": "/api/android-localconfig"
+    },
+    {
+      "source": "/api/freefire/localconfig",
+      "destination": "/api/freefire/modifications"
+    },
+    {
+      "source": "/api/localconfig/inject",
+      "destination": "/api/freefire/modifications"
+    },
+    {
+      "source": "/api/hiddify/sub",
+      "destination": "/api/hiddify/config"
+    },
+    {
+      "source": "/Application/com.dts.freefireth/Documents/localconfig.json",
+      "destination": "/api/freefire/modifications?pkg=ffth"
+    },
+    {
+      "source": "/Application/com.dts.freefiremax/Documents/localconfig.json",
+      "destination": "/api/freefire/modifications?pkg=ffmax"
+    },
+    {
+      "source": "/((?!api/|assets/|.*\\..*).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
